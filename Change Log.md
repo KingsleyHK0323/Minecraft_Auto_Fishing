@@ -142,31 +142,31 @@ All notable changes to the website branch are recorded here.
 - Added a pull request workflow on `Source_Code` to run Rust formatting, Clippy, tests and the app UI build on GitHub-hosted Windows runners — CI/CD
 - Added a manual trigger that validates an open PR targets `Source_Code` before checking its merge ref; this supports testing existing PRs without changing their branches — CI/CD
 
-## Unreleased (license)
+## 2026-11-16 (license)
 
 - Updated the licensing notices for Kingsley-owned website code and content, preserving third-party and historical license notices.
 
 <!-- Updated by: OpenAI-Codex -->
 
-## Unreleased (repository links)
+## 2026-11-16 (repository links)
 
 - Updated repository and raw document references to KingsleyHK0323 while retaining the existing GitHub Pages address.
 
 <!-- Updated by: OpenAI-Codex -->
 
-## Unreleased (content license text)
+## 2026-11-16 (content license text)
 
 - Included the official CC BY-NC-SA 4.0 legal text in the website distribution.
 
 <!-- Updated by: OpenAI-Codex -->
 
-## Unreleased (release information)
+## 2026-11-16 (release information)
 
 - Corrected outdated release status in the README and removed hard-coded release version references from the website.
 
 <!-- Updated by: OpenAI-Codex_Website -->
 
-## Unreleased (third-party notices)
+## 2026-11-16 (third-party notices)
 
 - Added copyright and MIT license notices for adapted Uiverse components to the website distribution.
 
@@ -176,7 +176,7 @@ All notable changes to the website branch are recorded here.
 
 <!-- Updated by: OpenAI-Codex_Website -->
 
-## Unreleased (Pages address)
+## 2026-11-17 (Pages address)
 
 - Updated the website URL used by deployment checks, cache carry-over, and metadata to match the current GitHub Pages deployment.
 - Updated Markdown link safety tests to use the current GitHub Pages host.
@@ -184,7 +184,7 @@ All notable changes to the website branch are recorded here.
 
 <!-- Updated by: OpenAI-Codex_Website -->
 
-## Unreleased (feature descriptions)
+## 2026-12-02 (feature descriptions)
 
 - Marked reel-in, recasting and operation outside Minecraft as available. The homepage explains bite detection for each edition, and the Docs page describes the released app.
 - Clarified where the desktop app runs and how installing the Bite Caption resource pack affects Java and Bedrock.
@@ -195,5 +195,6 @@ All notable changes to the website branch are recorded here.
 ## App Preview 1.0.4
 
 - Updated the embedded App Preview to version 1.0.4.
+- Dated seven earlier changelog entries by their website deployment dates.
 
 <!-- Updated by: OpenAI-Codex_Website -->
