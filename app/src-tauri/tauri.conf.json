@@ -24,6 +24,11 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src ipc: http://ipc.localhost https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
+  "plugins": {
+    "maf-metadata": {
+      "updatedBy": "OpenAI-Codex_Source_Code"
+    }
+  },
   "bundle": {
     "active": true,
     "publisher": "Kingsley",
