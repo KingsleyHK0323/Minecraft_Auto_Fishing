@@ -4,10 +4,13 @@ All notable changes to the Minecraft Auto Fishing tool are documented here.
 
 ## Unreleased
 
+## 1.0.4 — 2026-12-02 (Windows)
+
 - Settings now show the last saved values if a change fails, and the controls wait for each save to finish before accepting another change.
 - Settings remain available when the fishing status or event log cannot be read. If saved settings cannot be loaded, the app reports the error and protects the existing file.
 - Updated the Vite development dependency from 8.3.2 to 8.3.8 to address a security advisory.
 - Fixed the Rust formatting and Clippy checks for the legacy data migration code.
+- Upgrading the Windows installers from 1.0.3 to 1.0.4 has not been tested.
 
 ## 1.0.3 — 2026-11-18 (Windows)
 
