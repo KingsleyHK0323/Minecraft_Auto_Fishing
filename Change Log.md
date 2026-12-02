@@ -4,6 +4,8 @@ All notable changes to the Minecraft Auto Fishing tool are documented here.
 
 ## Unreleased
 
+- Slow status or event reads no longer duplicate fishing events or overwrite the state shown after pressing Start or Stop.
+
 ## 1.0.4 — 2026-12-02 (Windows)
 
 - Settings now show the last saved values if a change fails, and the controls wait for each save to finish before accepting another change.
