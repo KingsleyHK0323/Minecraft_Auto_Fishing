@@ -7,6 +7,7 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "vite",
+    "test": "node --experimental-vm-modules --test tests/*.test.mjs",
     "build": "tsc --noEmit && vite build",
     "build:preview": "tsc --noEmit && vite build --mode app-preview --base ./ --outDir dist-preview",
     "tauri": "tauri"
