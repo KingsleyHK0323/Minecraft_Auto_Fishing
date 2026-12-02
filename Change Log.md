@@ -191,3 +191,9 @@ All notable changes to the website branch are recorded here.
 - Updated the embedded App Preview from version 1.0.1 to 1.0.3.
 
 <!-- Updated by: OpenAI-Codex_Website -->
+
+## App Preview 1.0.4
+
+- Updated the embedded App Preview to version 1.0.4.
+
+<!-- Updated by: OpenAI-Codex_Website -->
