@@ -46,15 +46,22 @@ fn carry_over(old: &Path, new: &Path) {
     let _ = paths::copy_file_if_missing(old, new);
 }
 
-/// Saved settings, or the defaults when there are none (or they cannot be read).
-pub fn load() -> Settings {
-    if let (Some(old), Some(new)) = (old_file(), file()) {
-        carry_over(&old, &new);
+/// Only a missing settings file represents a fresh installation.
+pub fn load() -> Result<Settings, String> {
+    let path = file().ok_or("APPDATA is not set")?;
+    if let Some(old) = old_file() {
+        carry_over(&old, &path);
     }
-    file()
-        .and_then(|f| fs::read(f).ok())
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default()
+    read_settings(&path)
+}
+
+fn read_settings(path: &Path) -> Result<Settings, String> {
+    match fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|e| format!("Invalid JSON in {}: {e}", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
+        Err(e) => Err(format!("Could not read {}: {e}", path.display())),
+    }
 }
 
 pub fn save(settings: &Settings) -> Result<(), String> {
@@ -72,6 +79,29 @@ pub fn save(settings: &Settings) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_file_uses_defaults_and_invalid_file_is_preserved() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-tmp");
+        fs::create_dir_all(&root).unwrap();
+        let dir = root.join(format!("read_settings_{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let file = dir.join("settings.json");
+
+        assert_eq!(read_settings(&file).unwrap(), Settings::default());
+        assert!(!file.exists());
+        let broken = br#"{"saveLogs":true,"checkUpdates":"#;
+        fs::write(&file, broken).unwrap();
+        let error = read_settings(&file).unwrap_err();
+        assert!(error.contains(&file.display().to_string()), "{error}");
+        assert!(error.contains("line 1"), "{error}");
+        assert_eq!(fs::read(&file).unwrap(), broken);
+        let error = read_settings(&dir).unwrap_err();
+        assert!(error.contains(&dir.display().to_string()), "{error}");
+
+        fs::remove_file(file).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
 
     #[test]
     fn missing_fields_fall_back_to_defaults() {

@@ -66,6 +66,8 @@ export const en = {
     checkUpdates: "Check for updates when the app starts",
     checkUpdatesHelp: "Asks GitHub for the latest release. Like any website, GitHub sees your IP address.",
     saved: "Saved.",
+    // Updated by: OpenAI-Codex
+    loadFailed: "Could not load your settings. If a settings file is listed, check it before restarting the app. Details: {reason}",
   },
   about: {
     version: "Version {v}",

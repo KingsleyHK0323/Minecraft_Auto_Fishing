@@ -6,7 +6,7 @@ import "./style.css";
 
 const backend = createBackend();
 let version = "";
-let settings: Settings = { saveLogs: false, checkUpdates: true, introSeen: true };
+let settings: Settings | null = null;
 let lastLogId = 0;
 let hotkey = "F8";
 
@@ -125,16 +125,37 @@ el("install-java").addEventListener("click", () => void install("java"));
 el("install-bedrock").addEventListener("click", () => void install("bedrock"));
 
 // ---------- settings ----------
+/*! Updated by: OpenAI-Codex_Source_Code */
+const saveLogs = el<HTMLInputElement>("save-logs");
+const checkUpdates = el<HTMLInputElement>("check-updates");
+
+function setSettingsDisabled(disabled: boolean): void {
+  saveLogs.disabled = disabled;
+  checkUpdates.disabled = disabled;
+}
+
+function showSavedSettings(): void {
+  if (!settings) return;
+  saveLogs.checked = settings.saveLogs;
+  checkUpdates.checked = settings.checkUpdates;
+}
+
+setSettingsDisabled(true);
 async function save(change: Partial<Settings>): Promise<void> {
+  if (!settings) return;
+  setSettingsDisabled(true);
   try {
     settings = await backend.setSettings({ ...settings, ...change });
     el("settings-result").textContent = t("settings.saved");
   } catch (e) {
     el("settings-result").textContent = String(e);
+  } finally {
+    showSavedSettings();
+    setSettingsDisabled(false);
   }
 }
-el<HTMLInputElement>("save-logs").addEventListener("change", (e) => void save({ saveLogs: (e.target as HTMLInputElement).checked }));
-el<HTMLInputElement>("check-updates").addEventListener("change", (e) => void save({ checkUpdates: (e.target as HTMLInputElement).checked }));
+saveLogs.addEventListener("change", () => void save({ saveLogs: saveLogs.checked }));
+checkUpdates.addEventListener("change", () => void save({ checkUpdates: checkUpdates.checked }));
 el("open-logs").addEventListener("click", () => void backend.openLogFolder());
 
 // ---------- about ----------
@@ -158,18 +179,14 @@ document.querySelectorAll<HTMLButtonElement>("[data-link]").forEach((button) => 
 });
 
 // ---------- start-up ----------
-async function init(): Promise<void> {
-  setLanguage("en"); // English only for now; more languages plug into i18n.ts
-  version = (await backend.appInfo()).version;
-  el("version").textContent = t("about.version", { v: version });
-  el("about-version").textContent = t("about.version", { v: version });
-  el("build").textContent = t(backend.kind === "app" ? "build.app" : "build.preview");
-  settings = await backend.getSettings();
-  el<HTMLInputElement>("save-logs").checked = settings.saveLogs;
-  el<HTMLInputElement>("check-updates").checked = settings.checkUpdates;
-  await refresh();
-  el("setup-common").textContent = t("setup.common", { key: hotkey });
-  el("setup-bedrock3").textContent = t("setup.bedrock3", { key: hotkey });
+async function initSettings(): Promise<void> {
+  try {
+    settings = await backend.getSettings();
+  } catch (e) {
+    el("settings-result").textContent = t("settings.loadFailed", { reason: String(e) });
+    return;
+  }
+  showSavedSettings();
 
   if (!settings.introSeen) {
     const intro = el<HTMLDialogElement>("intro");
@@ -183,7 +200,29 @@ async function init(): Promise<void> {
     });
     await save({ introSeen: true });
   }
+  setSettingsDisabled(false);
   if (settings.checkUpdates) void updateCheck();
-  setInterval(() => void refresh(), 250);
+}
+
+async function refreshStatus(): Promise<void> {
+  try {
+    await refresh();
+  } catch (e) {
+    el("error").textContent = String(e);
+    el("error").hidden = false;
+  }
+}
+
+async function init(): Promise<void> {
+  setLanguage("en"); // English only for now; more languages plug into i18n.ts
+  version = (await backend.appInfo()).version;
+  el("version").textContent = t("about.version", { v: version });
+  el("about-version").textContent = t("about.version", { v: version });
+  el("build").textContent = t(backend.kind === "app" ? "build.app" : "build.preview");
+  void initSettings();
+  await refreshStatus();
+  el("setup-common").textContent = t("setup.common", { key: hotkey });
+  el("setup-bedrock3").textContent = t("setup.bedrock3", { key: hotkey });
+  setInterval(() => void refreshStatus(), 250);
 }
 void init();

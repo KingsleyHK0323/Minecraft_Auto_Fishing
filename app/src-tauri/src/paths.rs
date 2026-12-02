@@ -40,9 +40,12 @@ fn legacy_local_dir() -> Option<PathBuf> {
 /// Copy settings and log files from the previous identifier without removing or overwriting
 /// existing files. Errors are returned so the app can report them and retry on its next start.
 pub fn migrate_legacy_data() -> Vec<String> {
-    let (Some(old_config), Some(new_config), Some(old_local), Some(new_local)) =
-        (legacy_config_dir(), config_dir(), legacy_local_dir(), local_dir())
-    else {
+    let (Some(old_config), Some(new_config), Some(old_local), Some(new_local)) = (
+        legacy_config_dir(),
+        config_dir(),
+        legacy_local_dir(),
+        local_dir(),
+    ) else {
         return vec![
             "Legacy data migration skipped because an app-data path is unavailable.".into(),
         ];
@@ -72,12 +75,11 @@ fn migrate_legacy_data_at(
         errors.push(format!("Could not migrate log files: {error}"));
     }
 
-    if errors.is_empty() {
-        if let Err(error) =
+    if errors.is_empty()
+        && let Err(error) =
             fs::create_dir_all(new_config).and_then(|()| fs::write(marker, b"done\n"))
-        {
-            errors.push(format!("Could not mark data migration complete: {error}"));
-        }
+    {
+        errors.push(format!("Could not mark data migration complete: {error}"));
     }
     errors
 }
@@ -98,7 +100,10 @@ fn copy_log_files(source_dir: &Path, destination_dir: &Path) -> io::Result<()> {
     for entry in fs::read_dir(source_dir)? {
         let entry = entry?;
         if entry.file_type()?.is_file()
-            && entry.path().extension().is_some_and(|extension| extension == "log")
+            && entry
+                .path()
+                .extension()
+                .is_some_and(|extension| extension == "log")
         {
             copy_file_if_missing(&entry.path(), &destination_dir.join(entry.file_name()))?;
         }
@@ -207,8 +212,16 @@ fn publish_staging_file(staging_path: &Path, destination: &Path) -> io::Result<(
         fn MoveFileW(existing_file_name: *const u16, new_file_name: *const u16) -> i32;
     }
 
-    let staging_path = staging_path.as_os_str().encode_wide().chain(Some(0)).collect::<Vec<_>>();
-    let destination = destination.as_os_str().encode_wide().chain(Some(0)).collect::<Vec<_>>();
+    let staging_path = staging_path
+        .as_os_str()
+        .encode_wide()
+        .chain(Some(0))
+        .collect::<Vec<_>>();
+    let destination = destination
+        .as_os_str()
+        .encode_wide()
+        .chain(Some(0))
+        .collect::<Vec<_>>();
     // SAFETY: Both pointers reference NUL-terminated UTF-16 paths for the duration of the call.
     let moved = unsafe { MoveFileW(staging_path.as_ptr(), destination.as_ptr()) };
     if moved == 0 {
@@ -264,8 +277,14 @@ mod tests {
             migrate_legacy_data_at(&old_config, &new_config, &old_local, &new_local).is_empty()
         );
 
-        assert_eq!(fs::read(new_config.join("settings.json")).unwrap(), b"{\"saveLogs\":true}");
-        assert_eq!(fs::read(new_local.join("logs/2026-11-16.log")).unwrap(), b"old log\n");
+        assert_eq!(
+            fs::read(new_config.join("settings.json")).unwrap(),
+            b"{\"saveLogs\":true}"
+        );
+        assert_eq!(
+            fs::read(new_local.join("logs/2026-11-16.log")).unwrap(),
+            b"old log\n"
+        );
         assert!(old_config.join("settings.json").exists());
         assert!(old_local.join("logs/2026-11-16.log").exists());
         assert!(new_config.join(MIGRATION_MARKER).exists());
@@ -291,8 +310,14 @@ mod tests {
             migrate_legacy_data_at(&old_config, &new_config, &old_local, &new_local).is_empty()
         );
 
-        assert_eq!(fs::read(new_config.join("settings.json")).unwrap(), b"new settings");
-        assert_eq!(fs::read(new_local.join("logs/2026-11-16.log")).unwrap(), b"new log\n");
+        assert_eq!(
+            fs::read(new_config.join("settings.json")).unwrap(),
+            b"new settings"
+        );
+        assert_eq!(
+            fs::read(new_local.join("logs/2026-11-16.log")).unwrap(),
+            b"new log\n"
+        );
         fs::write(old_local.join("logs/2026-11-17.log"), b"later old log\n").unwrap();
         assert!(
             migrate_legacy_data_at(&old_config, &new_config, &old_local, &new_local).is_empty()
@@ -325,7 +350,10 @@ mod tests {
             migrate_legacy_data_at(&old_config, &new_config, &old_local, &new_local).is_empty()
         );
 
-        assert_eq!(fs::read(new_config.join("settings.json")).unwrap(), b"old settings");
+        assert_eq!(
+            fs::read(new_config.join("settings.json")).unwrap(),
+            b"old settings"
+        );
         assert!(old_config.join("settings.json").exists());
         assert!(obstruction.exists());
         assert!(new_config.join(MIGRATION_MARKER).exists());
@@ -368,7 +396,10 @@ mod tests {
             migrate_legacy_data_at(&old_config, &new_config, &old_local, &new_local).is_empty()
         );
 
-        assert_eq!(fs::read(new_config.join("settings.json")).unwrap(), b"old settings");
+        assert_eq!(
+            fs::read(new_config.join("settings.json")).unwrap(),
+            b"old settings"
+        );
         assert!(old_config.join("settings.json").exists());
         assert!(preserved_obstruction.is_dir());
         assert!(new_config.join(MIGRATION_MARKER).exists());

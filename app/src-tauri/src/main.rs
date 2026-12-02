@@ -40,7 +40,7 @@ const LINKS: [(&str, &str); 4] = [
 struct AppState {
     driver: Mutex<Driver>,
     log: SharedLog,
-    settings: Mutex<Settings>,
+    settings: Mutex<Result<Settings, String>>,
 }
 
 /// A panic while holding a lock must not brick the app.
@@ -85,12 +85,14 @@ fn log_since(app: tauri::State<'_, AppState>, id: u64) -> Vec<Entry> {
 }
 
 #[tauri::command]
-fn get_settings(app: tauri::State<'_, AppState>) -> Settings {
+fn get_settings(app: tauri::State<'_, AppState>) -> Result<Settings, String> {
     lock(&app.settings).clone()
 }
 
 #[tauri::command]
 fn set_settings(app: tauri::State<'_, AppState>, settings: Settings) -> Result<Settings, String> {
+    let mut current = lock(&app.settings);
+    current.as_ref().map_err(Clone::clone)?;
     settings::save(&settings)?;
     {
         let mut log = lock(&app.log);
@@ -101,7 +103,7 @@ fn set_settings(app: tauri::State<'_, AppState>, settings: Settings) -> Result<S
             if settings.check_updates { "on" } else { "off" }
         ));
     }
-    *lock(&app.settings) = settings.clone();
+    *current = Ok(settings.clone());
     Ok(settings)
 }
 
@@ -139,7 +141,8 @@ fn main() {
     // Updated by: OpenAI-Codex
     let migration_warnings = paths::migrate_legacy_data();
     let settings = settings::load();
-    let log: SharedLog = Arc::new(Mutex::new(EventLog::new(settings.save_logs)));
+    let save_logs = settings.as_ref().is_ok_and(|s| s.save_logs);
+    let log: SharedLog = Arc::new(Mutex::new(EventLog::new(save_logs)));
     for warning in migration_warnings {
         lock(&log).add(format!("Data migration warning: {warning}"));
     }

@@ -9,12 +9,22 @@ const PREVIEW_CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
   "connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'";
 
-function previewCsp(): Plugin {
+const PREVIEW_ATTRIBUTION = "Updated by: OpenAI-Codex_Source_Code";
+
+function appPreview(): Plugin {
   return {
-    name: "app-preview-csp",
+    name: "app-preview",
     apply: "build",
+    config: () => ({
+      build: {
+        rolldownOptions: { output: { postBanner: `/*! ${PREVIEW_ATTRIBUTION} */` } },
+      },
+    }),
     transformIndexHtml: (html) =>
-      html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n    <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">`),
+      html.replace(
+        '<meta charset="utf-8">',
+        `<meta charset="utf-8">\n    <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">\n    <!-- ${PREVIEW_ATTRIBUTION} -->`,
+      ),
   };
 }
 
@@ -24,5 +34,5 @@ export default defineConfig(({ mode }) => ({
   server: { port: 5173, strictPort: true },
   build: { outDir: "dist", target: "es2022" },
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: mode === "app-preview" ? [previewCsp()] : [],
+  plugins: mode === "app-preview" ? [appPreview()] : [],
 }));
