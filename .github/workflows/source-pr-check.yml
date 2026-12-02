@@ -57,7 +57,7 @@ jobs:
       - name: Check out pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || format('refs/pull/{0}/merge', inputs.pr_number) }}
+          ref: ${{ github.event_name == 'pull_request' && github.sha || format('refs/pull/{0}/merge', inputs.pr_number) }}
           persist-credentials: false
 
       - name: Check Rust formatting
@@ -78,6 +78,11 @@ jobs:
       - name: Install app packages from lockfile
         working-directory: app
         run: npm ci --ignore-scripts
+
+      # Updated by: OpenAI-Codex_Source_Code
+      - name: Test app UI
+        working-directory: app
+        run: npm test
 
       - name: Build app UI
         working-directory: app

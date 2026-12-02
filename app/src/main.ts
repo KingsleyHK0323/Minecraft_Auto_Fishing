@@ -88,8 +88,7 @@ function render(s: Status): void {
   noBite.hidden = !noBite.textContent;
 }
 
-async function refresh(): Promise<void> {
-  render(await backend.status());
+async function refreshEvents(): Promise<void> {
   const entries = await backend.logSince(lastLogId);
   if (entries.length === 0) {
     if (lastLogId === 0) el("events").replaceChildren(Object.assign(document.createElement("li"), { textContent: t("fishing.noEvents") }));
@@ -108,8 +107,28 @@ async function refresh(): Promise<void> {
   lastLogId = entries[entries.length - 1].id;
 }
 
-el("start").addEventListener("click", async () => render(await backend.start()));
-el("stop").addEventListener("click", async () => render(await backend.stop()));
+let latestAction = 0;
+let actionPending = false;
+
+function showError(error: unknown): void {
+  el("error").textContent = String(error);
+  el("error").hidden = false;
+}
+
+async function runAction(action: "start" | "stop"): Promise<void> {
+  const id = ++latestAction;
+  actionPending = true;
+  try {
+    const status = await backend[action]();
+    if (id === latestAction) render(status);
+  } catch (error) {
+    if (id === latestAction) showError(error);
+  } finally {
+    if (id === latestAction) actionPending = false;
+  }
+}
+el("start").addEventListener("click", () => runAction("start"));
+el("stop").addEventListener("click", () => runAction("stop"));
 
 // ---------- setup ----------
 async function install(edition: "java" | "bedrock"): Promise<void> {
@@ -204,12 +223,19 @@ async function initSettings(): Promise<void> {
   if (settings.checkUpdates) void updateCheck();
 }
 
+let polling = false;
 async function refreshStatus(): Promise<void> {
+  if (polling || actionPending) return;
+  polling = true;
+  const actionAtStart = latestAction;
   try {
-    await refresh();
-  } catch (e) {
-    el("error").textContent = String(e);
-    el("error").hidden = false;
+    const status = await backend.status();
+    if (actionAtStart === latestAction) render(status);
+    await refreshEvents();
+  } catch (error) {
+    if (actionAtStart === latestAction) showError(error);
+  } finally {
+    polling = false;
   }
 }
 

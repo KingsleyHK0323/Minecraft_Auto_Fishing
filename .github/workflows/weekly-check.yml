@@ -45,6 +45,11 @@ jobs:
         working-directory: app
         run: npm ci --ignore-scripts
 
+      # Updated by: OpenAI-Codex_Source_Code
+      - name: Test app UI
+        working-directory: app
+        run: npm test
+
       - name: Build app UI
         working-directory: app
         run: npm run build
