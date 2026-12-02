@@ -20,7 +20,7 @@ window.LOCALES.en = {
   },
   docs: {
     title: "Documentation",
-    lead: "What the tool does, how it will work and what to check before using it. This page is loaded live from the repository."
+    lead: "How the tool detects bites and what to set up before fishing. This page is loaded live from the repository."
   },
   changelog: {
     title: "Changelog",
@@ -44,7 +44,7 @@ window.LOCALES.en = {
     more: "Read the full docs →",
     steps: {
       cast: { title: "1. Cast", text: "The tool casts your fishing rod." },
-      detect: { title: "2. Detect a bite", text: "It watches for the moment a fish bites. Detection method: to be decided." },
+      detect: { title: "2. Detect a bite", text: "On Java, it reads the bite subtitle. On Bedrock, it looks for the caption added by the Bite Caption resource pack." },
       reel: { title: "3. Reel in", text: "It reels in right away, before the fish gets away." },
       recast: { title: "4. Recast", text: "It casts again and keeps going until you stop it." }
     }
@@ -55,7 +55,7 @@ window.LOCALES.en = {
     items: {
       reel: { title: "Auto reel-in", text: "Reels in the moment a fish bites." },
       recast: { title: "Auto recast", text: "Casts again after every catch, with no input from you." },
-      outside: { title: "Runs outside the game", text: "Not a mod, so no game files are changed. For Java Edition and Bedrock Edition on Windows; macOS and Linux are not supported yet." },
+      outside: { title: "Runs outside the game", text: "The Windows desktop app reads on-screen captions. Bedrock requires the Bite Caption resource pack. On Java, the pack is optional." },
       open: { title: "Source available", text: "The app and website source are available under their respective licenses." }
     }
   },
@@ -75,7 +75,7 @@ window.LOCALES.en = {
   faq: {
     title: "FAQ",
     items: {
-      mod: { q: "Is it a mod?", a: "No. It runs outside Minecraft and does not change any game files." },
+      mod: { q: "Is it a mod?", a: "No. The desktop app runs separately from Minecraft. If you install the Bite Caption pack, the app copies it into Java’s resourcepacks folder or opens a .mcpack file for Bedrock to import." },
       servers: { q: "Can I use it on multiplayer servers?", a: "Many servers do not allow automated or AFK fishing. Check the rules of the server you play on first." },
       official: { q: "Is it made by Mojang or Microsoft?", a: "No. This is an independent fan project and is not affiliated with Mojang or Microsoft." },
       release: { q: "Is it released?", a: "Yes. The Windows app is available on GitHub Releases. macOS and Linux are not supported yet; progress is posted on the Changelog page." },
@@ -165,4 +165,4 @@ window.LOCALES.en = {
   }
 };
 
-// Updated by: OpenAI-Codex
+// Updated by: OpenAI-Codex, OpenAI-Codex_Website

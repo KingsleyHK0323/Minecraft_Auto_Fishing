@@ -183,3 +183,11 @@ All notable changes to the website branch are recorded here.
 - Rebuilt the App Preview from the updated app frontend; previous hashed bundles remain stored but are no longer referenced by the preview entry point.
 
 <!-- Updated by: OpenAI-Codex_Website -->
+
+## Unreleased (feature descriptions)
+
+- Marked reel-in, recasting and operation outside Minecraft as available. The homepage explains bite detection for each edition, and the Docs page describes the released app.
+- Clarified where the desktop app runs and how installing the Bite Caption resource pack affects Java and Bedrock.
+- Updated the embedded App Preview from version 1.0.1 to 1.0.3.
+
+<!-- Updated by: OpenAI-Codex_Website -->
